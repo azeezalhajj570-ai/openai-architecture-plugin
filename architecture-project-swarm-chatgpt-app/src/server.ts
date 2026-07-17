@@ -86,10 +86,10 @@ function createAppServer(): McpServer {
     inputSchema: {
       projectTitle: z.string().min(3).describe("Working project title."),
       projectType: z.string().min(2).describe("Building or development type."),
-      location: z.string().min(2).describe("City and country, or state that location is undecided."),
+      location: z.string().min(2).refine((value) => !/undecided|unknown|tbd|placeholder/i.test(value), "A confirmed project city or site is required.").describe("Confirmed project city and country."),
       currentStage: z.enum(["idea", "research", "design", "documentation", "jury"]).default("idea"),
-      targetDate: z.string().optional().describe("Optional final-submission date."),
-      language: z.enum(["English", "Arabic", "Bilingual"]).default("English"),
+      targetDate: z.string().min(4).describe("Confirmed final-jury or submission date."),
+      language: z.enum(["English", "Arabic", "Bilingual"]).describe("Confirmed primary project language."),
       priorities: z.array(z.string().min(2)).max(6).default([]),
     },
     outputSchema: blueprintOutputSchema,
@@ -103,7 +103,7 @@ function createAppServer(): McpServer {
     const nextPhase = currentStage === "idea" ? "Brief" : currentStage === "research" ? "Programming" : currentStage === "design" ? "Technical review" : currentStage === "documentation" ? "Boards and jury" : "Jury rehearsal";
     return {
       content: [{ type: "text" as const, text: `Created the ${projectTitle} project blueprint. Next focus: ${nextPhase}.` }],
-      structuredContent: { projectTitle, projectType, location, currentStage, targetDate: targetDate || "Not set", language, priorities, nextPhase, phases, specialists: Object.entries(specialists).map(([id, specialist]) => ({ id, ...specialist })) },
+      structuredContent: { projectTitle, projectType, location, currentStage, targetDate, language, priorities, nextPhase, phases, specialists: Object.entries(specialists).map(([id, specialist]) => ({ id, ...specialist })) },
       _meta: { "openai/outputTemplate": WIDGET_URI },
     };
   });

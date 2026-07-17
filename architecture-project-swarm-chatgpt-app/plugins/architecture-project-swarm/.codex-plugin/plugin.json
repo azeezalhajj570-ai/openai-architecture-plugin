@@ -1,6 +1,6 @@
 {
   "name": "architecture-project-swarm",
-  "version": "1.0.0",
+  "version": "1.0.0+codex.20260717180903",
   "description": "Multi-skill architecture project coordination with connected-app routing.",
   "author": {
     "name": "Architecture Project Swarm"
