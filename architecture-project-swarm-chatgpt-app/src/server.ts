@@ -21,6 +21,44 @@ const specialists = {
   documents: { name: "Report and jury production", output: "Chapter outline, source-aware draft, board copy, captions, and jury Q-and-A.", guidance: "Use documents for chapters and Canva only after user approval of design changes." },
 } as const;
 
+const blueprintOutputSchema = {
+  projectTitle: z.string(),
+  projectType: z.string(),
+  location: z.string(),
+  currentStage: z.enum(["idea", "research", "design", "documentation", "jury"]),
+  targetDate: z.string(),
+  language: z.enum(["English", "Arabic", "Bilingual"]),
+  priorities: z.array(z.string()),
+  nextPhase: z.string(),
+  phases: z.array(z.string()),
+  specialists: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    output: z.string(),
+    guidance: z.string(),
+  })),
+};
+
+const specialistWorkOutputSchema = {
+  projectTitle: z.string(),
+  phase: z.string(),
+  role: z.string(),
+  task: z.string(),
+  expectedOutput: z.string(),
+  toolGuidance: z.string(),
+  inputsAvailable: z.array(z.string()),
+  missingInputs: z.array(z.string()),
+  qualityGate: z.string(),
+};
+
+const readinessOutputSchema = {
+  reviewStage: z.enum(["concept", "schematic", "report", "boards", "jury"]),
+  required: z.array(z.string()),
+  completedDeliverables: z.array(z.string()),
+  missing: z.array(z.string()),
+  professionalChecks: z.array(z.string()),
+};
+
 function appDomain() {
   const value = process.env.APP_PUBLIC_URL?.trim();
   if (!value) return undefined;
@@ -54,6 +92,7 @@ function createAppServer(): McpServer {
       language: z.enum(["English", "Arabic", "Bilingual"]).default("English"),
       priorities: z.array(z.string().min(2)).max(6).default([]),
     },
+    outputSchema: blueprintOutputSchema,
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
     _meta: {
       ui: { resourceUri: WIDGET_URI },
@@ -76,6 +115,7 @@ function createAppServer(): McpServer {
       specialist: z.enum(["research", "programming", "visualization", "technical", "documents"]),
       projectTitle: z.string().min(3), phase: z.string().min(2), task: z.string().min(8), inputsAvailable: z.array(z.string()).default([]),
     },
+    outputSchema: specialistWorkOutputSchema,
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
     _meta: { ui: { resourceUri: WIDGET_URI } },
   }, async ({ specialist, projectTitle, phase, task, inputsAvailable }) => {
@@ -94,6 +134,7 @@ function createAppServer(): McpServer {
     title: "Check project readiness",
     description: "Use this before a review, report submission, board production, or jury to identify missing deliverables and professional-review risks.",
     inputSchema: { reviewStage: z.enum(["concept", "schematic", "report", "boards", "jury"]), completedDeliverables: z.array(z.string()).default([]) },
+    outputSchema: readinessOutputSchema,
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true },
     _meta: { ui: { resourceUri: WIDGET_URI } },
   }, async ({ reviewStage, completedDeliverables }) => {
