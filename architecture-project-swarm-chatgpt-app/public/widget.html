@@ -31,11 +31,25 @@
       function escape(value) { const node = document.createElement("span"); node.textContent = String(value); return node.innerHTML; }
       function render() {
         if (!output) return;
+        const phases = Array.isArray(output.phases) ? output.phases : null;
+        const specialists = Array.isArray(output.specialists) ? output.specialists : null;
+
+        // The shared widget is used by all tools, but only blueprint results include a roadmap.
+        if (!phases || !specialists) {
+          const status = output.task || output.reviewStage || "Specialist result";
+          const detail = output.expectedOutput || output.missing?.join(", ") || "The complete result is available in the chat.";
+          document.querySelector("#title").textContent = output.role || "Architecture Project Swarm";
+          document.querySelector("#subtitle").textContent = `${status}. Review the result in the chat, then continue with the next task.`;
+          document.querySelector("#facts").textContent = detail;
+          document.querySelector("#phases").textContent = "This tool result does not include a project roadmap.";
+          document.querySelector("#specialists").textContent = "Use the follow-up action when you are ready for the next specialist task.";
+          return;
+        }
         document.querySelector("#title").textContent = output.projectTitle;
         document.querySelector("#subtitle").textContent = `${output.projectType} in ${output.location}. Next focus: ${output.nextPhase}.`;
         document.querySelector("#facts").innerHTML = [["Stage", output.currentStage], ["Language", output.language], ["Target", output.targetDate], ["Priorities", output.priorities?.join(", ") || "Not set"]].map(([key, value]) => `<div><span class="label">${escape(key)}</span><br>${escape(value)}</div>`).join("");
-        document.querySelector("#phases").innerHTML = output.phases.map((phase) => `<div class="phase ${phase === output.nextPhase ? "active" : ""}">${escape(phase)}</div>`).join("");
-        document.querySelector("#specialists").innerHTML = output.specialists.map((specialist) => `<article class="specialist"><strong>${escape(specialist.name)}</strong><p>${escape(specialist.output)}</p></article>`).join("");
+        document.querySelector("#phases").innerHTML = phases.map((phase) => `<div class="phase ${phase === output.nextPhase ? "active" : ""}">${escape(phase)}</div>`).join("");
+        document.querySelector("#specialists").innerHTML = specialists.map((specialist) => `<article class="specialist"><strong>${escape(specialist.name)}</strong><p>${escape(specialist.output)}</p></article>`).join("");
       }
       addEventListener("message", (event) => { if (event.source !== parent || !event.data?.jsonrpc) return; const message = event.data; if (typeof message.id === "number") { const call = pending.get(message.id); if (!call) return; pending.delete(message.id); message.error ? call.reject(message.error) : call.resolve(message.result); return; } if (message.method === "ui/notifications/tool-result") { output = message.params?.structuredContent ?? output; render(); } });
       const ready = request("ui/initialize", { appInfo: { name: "architecture-project-swarm-widget", version: "1.0.0" }, appCapabilities: {}, protocolVersion: "2026-01-26" }).then(() => notify("ui/notifications/initialized", {}));
