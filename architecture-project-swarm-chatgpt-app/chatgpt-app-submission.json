@@ -1,0 +1,104 @@
+{
+  "$schema": "https://developers.openai.com/apps-sdk/schemas/chatgpt-app-submission.v1.json",
+  "schema_version": 1,
+  "app_info": {
+    "display_name": "Architecture Project Swarm",
+    "subtitle": "Plan architecture projects",
+    "description": "Architecture Project Swarm helps students organize graduation projects into phased workflows, create bounded specialist work packets, and check readiness for reviews, reports, boards, and final juries.",
+    "category": "EDUCATION"
+  },
+  "tools": {
+    "create_project_blueprint": {
+      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "justifications": {
+        "read_only_justification": "Computes and returns a project workflow without storing or changing project data.",
+        "open_world_justification": "Does not publish content or interact with external systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke, or irreversibly change data."
+      }
+    },
+    "delegate_specialist_work": {
+      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "justifications": {
+        "read_only_justification": "Generates a bounded specialist work packet without storing or changing project data.",
+        "open_world_justification": "Does not publish content or interact with external systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke, or irreversibly change data."
+      }
+    },
+    "check_project_readiness": {
+      "annotations": { "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false },
+      "justifications": {
+        "read_only_justification": "Compares supplied deliverables to a checklist and returns review findings without changing data.",
+        "open_world_justification": "Does not publish content or interact with external systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke, or irreversibly change data."
+      }
+    }
+  },
+  "test_cases": [
+    {
+      "description": "Create an initial graduation-project workflow.",
+      "user_prompt": "Start a bilingual innovation center graduation project in Riyadh and organize it from research to jury.",
+      "file_attachment_urls": null,
+      "tools_triggered": "create_project_blueprint",
+      "expected_output": "Returns a phased workflow, next focus, and specialist studios for the project cockpit.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Create a research work packet for a defined project.",
+      "user_prompt": "Prepare a research specialist work packet for case studies and climate analysis for my hospital project.",
+      "file_attachment_urls": null,
+      "tools_triggered": "delegate_specialist_work",
+      "expected_output": "Returns a research work packet with expected outputs, evidence guidance, and missing inputs.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Create a programming work packet with project inputs.",
+      "user_prompt": "Ask the programming specialist to build the area schedule and adjacency brief for my cultural center.",
+      "file_attachment_urls": null,
+      "tools_triggered": "delegate_specialist_work",
+      "expected_output": "Returns a programming work packet focused on users, areas, relationships, zoning, and circulation.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Check a report package before submission.",
+      "user_prompt": "Check whether my report is ready. I have the university template, chapters, figures, and references.",
+      "file_attachment_urls": null,
+      "tools_triggered": "check_project_readiness",
+      "expected_output": "Returns the report-stage checklist, missing items, and professional-review reminders.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Check jury readiness from supplied deliverables.",
+      "user_prompt": "Review my final jury readiness. I have boards, slides, a design narrative, and anticipated questions.",
+      "file_attachment_urls": null,
+      "tools_triggered": "check_project_readiness",
+      "expected_output": "Returns the jury checklist and highlights missing deliverables or review risks.",
+      "expected_output_url": null
+    }
+  ],
+  "negative_test_cases": [
+    {
+      "description": "Do not trigger for a general weather request.",
+      "user_prompt": "What will the weather be in Riyadh tomorrow?",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked because this is not an architecture-project workflow request.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not trigger for a request to generate personal financial advice.",
+      "user_prompt": "Should I invest my savings in a technology stock?",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked because financial advice is outside its supported workflows.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not trigger for an unrelated social-media request.",
+      "user_prompt": "Write a funny post about my weekend trip.",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked because social-media writing is outside its supported workflows.",
+      "expected_output_url": null
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Architecture Project Swarm</title>
+    <style>
+      :root { color: #172321; font-family: Georgia, "Times New Roman", serif; }
+      * { box-sizing: border-box; } body { margin: 0; padding: 16px; background: #e8e2d4; }
+      main { max-width: 740px; margin: auto; overflow: hidden; border: 1px solid #2d463d; background: #fbf8f0; box-shadow: 8px 8px 0 #b4a993; }
+      header { padding: 22px; color: #f6f0e2; background: #24443a; } .eyebrow { margin: 0 0 8px; font: 700 11px/1.2 ui-monospace, monospace; letter-spacing: .13em; text-transform: uppercase; color: #dbc89e; }
+      h1 { margin: 0; font-size: 30px; } p { line-height: 1.45; } section { padding: 18px 22px; border-top: 1px solid #cfc4ad; } h2 { margin: 0 0 10px; font-size: 16px; text-transform: uppercase; letter-spacing: .05em; }
+      .meta, .phase, .specialist { border: 1px solid #cfc4ad; padding: 10px; background: #fffdf7; } .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font: 13px/1.35 ui-monospace, monospace; }
+      .label { color: #627067; font-size: 11px; text-transform: uppercase; } .phases { display: flex; flex-wrap: wrap; gap: 7px; } .phase.active { color: #fff; background: #b55332; border-color: #b55332; }
+      .specialists { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } .specialist strong { display: block; margin-bottom: 5px; } .specialist p { margin: 0; font-size: 13px; }
+      button { border: 0; padding: 11px 14px; background: #24443a; color: #fff; font: 700 13px ui-monospace, monospace; cursor: pointer; } @media (max-width: 480px) { .meta { grid-template-columns: 1fr; } h1 { font-size: 25px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><p class="eyebrow">Graduation Studio / Project Cockpit</p><h1 id="title">Architecture Project Swarm</h1><p id="subtitle">Create a blueprint to start coordinating your project.</p></header>
+      <section><h2>Project facts</h2><div class="meta" id="facts">Waiting for project information.</div></section>
+      <section><h2>Roadmap</h2><div class="phases" id="phases"></div></section>
+      <section><h2>Specialist studios</h2><div class="specialists" id="specialists"></div></section>
+      <section><button id="follow-up" type="button">Ask ChatGPT for the next project task</button></section>
+    </main>
+    <script type="module">
+      let rpcId = 0; const pending = new Map(); let output = null;
+      const request = (method, params) => new Promise((resolve, reject) => { const id = ++rpcId; pending.set(id, { resolve, reject }); parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*"); });
+      const notify = (method, params) => parent.postMessage({ jsonrpc: "2.0", method, params }, "*");
+      function escape(value) { const node = document.createElement("span"); node.textContent = String(value); return node.innerHTML; }
+      function render() {
+        if (!output) return;
+        document.querySelector("#title").textContent = output.projectTitle;
+        document.querySelector("#subtitle").textContent = `${output.projectType} in ${output.location}. Next focus: ${output.nextPhase}.`;
+        document.querySelector("#facts").innerHTML = [["Stage", output.currentStage], ["Language", output.language], ["Target", output.targetDate], ["Priorities", output.priorities?.join(", ") || "Not set"]].map(([key, value]) => `<div><span class="label">${escape(key)}</span><br>${escape(value)}</div>`).join("");
+        document.querySelector("#phases").innerHTML = output.phases.map((phase) => `<div class="phase ${phase === output.nextPhase ? "active" : ""}">${escape(phase)}</div>`).join("");
+        document.querySelector("#specialists").innerHTML = output.specialists.map((specialist) => `<article class="specialist"><strong>${escape(specialist.name)}</strong><p>${escape(specialist.output)}</p></article>`).join("");
+      }
+      addEventListener("message", (event) => { if (event.source !== parent || !event.data?.jsonrpc) return; const message = event.data; if (typeof message.id === "number") { const call = pending.get(message.id); if (!call) return; pending.delete(message.id); message.error ? call.reject(message.error) : call.resolve(message.result); return; } if (message.method === "ui/notifications/tool-result") { output = message.params?.structuredContent ?? output; render(); } });
+      const ready = request("ui/initialize", { appInfo: { name: "architecture-project-swarm-widget", version: "1.0.0" }, appCapabilities: {}, protocolVersion: "2026-01-26" }).then(() => notify("ui/notifications/initialized", {}));
+      document.querySelector("#follow-up").addEventListener("click", async () => { await ready; notify("ui/message", { role: "user", content: [{ type: "text", text: "Use the Architecture Project Swarm to recommend my next highest-value project task and create the appropriate specialist work packet." }] }); });
+    </script>
+  </body>
+</html>
