@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architecture Research"
+  short_description: "Research sites, standards, climate, and precedents"
+  default_prompt: "Use $architecture-research to research my project site and precedents."

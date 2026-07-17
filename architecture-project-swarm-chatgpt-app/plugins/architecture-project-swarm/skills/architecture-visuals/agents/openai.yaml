@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architecture Visuals"
+  short_description: "Develop concept diagrams and visual briefs"
+  default_prompt: "Use $architecture-visuals to develop visuals for my project."

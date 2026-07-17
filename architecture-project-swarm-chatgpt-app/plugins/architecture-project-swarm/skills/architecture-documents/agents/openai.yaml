@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architecture Documents"
+  short_description: "Produce report, boards, and jury materials"
+  default_prompt: "Use $architecture-documents to draft my report chapter."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architectural Programming"
+  short_description: "Create areas, zoning, adjacencies, and flows"
+  default_prompt: "Use $architectural-programming to create my project space program."

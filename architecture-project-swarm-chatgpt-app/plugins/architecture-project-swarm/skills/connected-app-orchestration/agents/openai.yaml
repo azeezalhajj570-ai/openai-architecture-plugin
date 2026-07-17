@@ -1,0 +1,4 @@
+interface:
+  display_name: "Connected App Orchestration"
+  short_description: "Route work to authorized connected apps"
+  default_prompt: "Use $connected-app-orchestration to create my Canva board plan."

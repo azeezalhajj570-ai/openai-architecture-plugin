@@ -37,3 +37,11 @@ Use `HOST_PORT` to change the external port. For ChatGPT testing or public submi
 - Submit through the OpenAI Platform after organization verification and Owner access are ready.
 
 See `submission/README.md` for the deliverable checklist.
+
+## Codex Plugin Package
+
+This repository also includes a Codex plugin at `plugins/architecture-project-swarm`. It exposes six visible skills: project coordination, research, programming, visuals, documents, and connected-app orchestration.
+
+The connected-app skill can use installed, authorized capabilities such as Canva, web search, image generation, and document tools. It does not bundle another provider's account or bypass that provider's authorization.
+
+For local Codex development, the repository marketplace is `.agents/plugins/marketplace.json`. Open the plugin from this marketplace and start a new Codex task after installing or updating it.

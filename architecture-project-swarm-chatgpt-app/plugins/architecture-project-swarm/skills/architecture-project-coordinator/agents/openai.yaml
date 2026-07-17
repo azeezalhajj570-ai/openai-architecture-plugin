@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architecture Project Coordinator"
+  short_description: "Coordinate an architecture project end to end"
+  default_prompt: "Use $architecture-project-coordinator to plan my graduation project."

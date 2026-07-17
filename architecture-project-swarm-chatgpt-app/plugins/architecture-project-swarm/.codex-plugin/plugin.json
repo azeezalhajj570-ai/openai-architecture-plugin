@@ -1,0 +1,28 @@
+{
+  "name": "architecture-project-swarm",
+  "version": "1.0.0",
+  "description": "Multi-skill architecture project coordination with connected-app routing.",
+  "author": {
+    "name": "Architecture Project Swarm"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Architecture Project Swarm",
+    "shortDescription": "Architecture graduation project swarm.",
+    "longDescription": "Coordinates research, programming, concept visuals, documents, technical review, and connected apps such as Canva when authorized.",
+    "developerName": "Architecture Project Swarm",
+    "category": "Productivity",
+    "capabilities": [
+      "Write",
+      "Analyze",
+      "Interactive",
+      "Web Search",
+      "Image Generation"
+    ],
+    "defaultPrompt": [
+      "Coordinate my architecture graduation project from brief to jury.",
+      "Create a space program and adjacency strategy for my project.",
+      "Use connected apps to create my report and presentation-board plan."
+    ]
+  }
+}
